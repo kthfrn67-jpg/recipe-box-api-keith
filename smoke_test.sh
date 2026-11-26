@@ -43,6 +43,10 @@ req POST /login  401 "" "{\"username\":\"$TEST_USER\",\"password\":\"wrong\"}"
 req POST /login  400 "" '{}'
 req POST /login  200 "" "{\"username\":\"$TEST_USER\",\"password\":\"$TEST_PASS\"}"
 TOKEN=$(json "['token']")
+OTHER_USER="smoke_other_$SUFFIX"
+req POST /users 201 "" "{\"username\":\"$OTHER_USER\",\"email\":\"$OTHER_USER@example.com\",\"password\":\"$TEST_PASS\"}"
+req POST /login 200 "" "{\"username\":\"$OTHER_USER\",\"password\":\"$TEST_PASS\"}"
+TOKEN2=$(json "['token']")
 [ -z "$TOKEN" ] && { echo "No token, stopping."; exit 1; }
 
 echo "--- recipes ---"
@@ -60,6 +64,9 @@ req PATCH /recipes/$ID    400 "$TOKEN" '{"foo":1}'
 req PATCH /recipes/$ID    200 "$TOKEN" '{"instructions":"Stir well."}'
 req DELETE /recipes/$ID   401
 req DELETE /recipes/$ID   204 "$TOKEN"
+req PATCH  /recipes/$ID 403 "$TOKEN2" '{"instructions":"Not yours."}'
+req DELETE /recipes/$ID 403 "$TOKEN2"
+req GET    /recipes/$ID 200
 req DELETE /recipes/$ID   404 "$TOKEN"
 
 rm -f "$BODY"
