@@ -119,6 +119,13 @@ recipe-box-api/
   A body with no recognized fields gives `400` `{"error": "nothing to update"}`.
   A duplicate title gives `409` `{"error": "a recipe with that title already exists"}`.
 
+  ## Verification (Smoke Test)
+
+- `smoke_test.sh` checks the acceptance list against the running API.
+- Run it before and after every refactor step: start the server with `flask --app wsgi run`, then run `bash smoke_test.sh` in a second terminal.
+- Baseline: 21 checks, all passing, as of the app package + `wsgi.py` refactor.
+- Current gaps: it checks status codes only, and it doesn't test the 403 owner-or-admin cases.
+
   ## Counts
 
 - Number of distinct responsibilities in current app.py: 14
