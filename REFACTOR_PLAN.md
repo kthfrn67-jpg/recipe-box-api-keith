@@ -17,7 +17,7 @@ recipe-box-api/
     __init__.py        # Will create the Flask app (later lesson)
 
     config/            # Settings and configuration
-      settings.py      # DB name, debug flags, etc.
+      config.py      # DB name, debug flags, etc.
 
     db/                # Database-related helpers
       connection.py    # get_db(), close_db(), init or helpers
