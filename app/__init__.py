@@ -7,13 +7,14 @@ That is the point: you will add both, lesson by lesson, in Units 2 and 3.
 
 import sqlite3
 
-from flask import Flask, g, jsonify, request
+from flask import Flask, g, jsonify, request, current_app
 from security import hash_password, verify_password
 from dotenv import load_dotenv
 import os
 import jwt
 from datetime import datetime, timedelta
 load_dotenv()
+from app.config import DevelopmentConfig, TestingConfig, ProductionConfig
 
 JWT_SECRET = os.getenv("JWT_SECRET")
 
@@ -61,10 +62,15 @@ def require_auth(f):
 
     return wrapper
 
-DATABASE = "recipes.db"
+
 
 def create_app(config_name):
     app = Flask(__name__)
+    app.config.from_object({
+        "development": DevelopmentConfig,
+        "testing": TestingConfig,
+        "production": ProductionConfig
+    }.get(config_name, DevelopmentConfig))
 
     @app.teardown_appcontext
     def close_db(exception):
@@ -159,7 +165,11 @@ def create_app(config_name):
         row = db.execute(
             "SELECT id, username, email FROM users WHERE id = ?", (cur.lastrowid,)
         ).fetchone()
-
+        return jsonify({
+            "id": row["id"],
+            "username": row["username"],
+            "email": row["email"],
+        }), 201
 
     @app.post("/login")
     def login():
@@ -183,7 +193,7 @@ def create_app(config_name):
             (username,)
         ).fetchone()
 
-        if row is None or not verify_password(password, row["password_hash"]):
+        if row is None or not verify_password(row["password_hash"], password):
             return jsonify({"error": "invalid username or password"}), 401
 
         payload = {
@@ -281,10 +291,11 @@ def create_app(config_name):
 
 def get_db():
     if "db" not in g:
-        g.db = sqlite3.connect(DATABASE)
+        g.db = sqlite3.connect(current_app.config["DB_PATH"])
         g.db.row_factory = sqlite3.Row
         g.db.execute("PRAGMA foreign_keys = ON")
     return g.db
+ 
 
 def recipe_to_dict(row):
     return {

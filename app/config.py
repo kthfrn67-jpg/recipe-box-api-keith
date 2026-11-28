@@ -1,14 +1,19 @@
 class Config:
-    pass
+    DEBUG = False
+    DB_PATH = "recipes-base.db"
+
 
 
 class DevelopmentConfig(Config):
-    pass
+    DEBUG = True
+    DB_PATH = "recipes-dev.db"
 
 
 class TestingConfig(Config):
-    pass
+    DEBUG = False
+    DB_PATH = "recipes-test.db"
 
 
 class ProductionConfig(Config):
-    pass
+    DEBUG = False
+    DB_PATH = "recipes.db"  
