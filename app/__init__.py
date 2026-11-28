@@ -13,7 +13,7 @@ from dotenv import load_dotenv
 import os
 import jwt
 from datetime import datetime, timedelta
-load_dotenv()
+load_dotenv(override=True)  # Load environment variables from .env file
 from app.config import DevelopmentConfig, TestingConfig, ProductionConfig
 
 JWT_SECRET = os.getenv("JWT_SECRET")
@@ -291,11 +291,11 @@ def create_app(config_name):
 
 def get_db():
     if "db" not in g:
-        g.db = sqlite3.connect(current_app.config["DB_PATH"])
+        path = current_app.config["DB_PATH"]
+        g.db = sqlite3.connect(path)
         g.db.row_factory = sqlite3.Row
         g.db.execute("PRAGMA foreign_keys = ON")
     return g.db
- 
 
 def recipe_to_dict(row):
     return {
