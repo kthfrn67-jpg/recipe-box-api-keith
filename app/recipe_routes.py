@@ -1,23 +1,19 @@
 import sqlite3
-
 from flask import Blueprint, g, jsonify, request
-
-from app import get_db, recipe_to_dict, require_auth
-
+from app import db, get_db, recipe_to_dict, require_auth
+from app.models import delete_recipe_by_id, get_all_recipes, get_recipe_by_id, insert_recipe, update_recipe_fields
 recipes_bp = Blueprint("recipes", __name__)
-
 
 @recipes_bp.get("")
 def list_recipes():
-    rows = get_db().execute("SELECT * FROM recipes ORDER BY id").fetchall()
+    db = get_db()
+    rows = get_all_recipes(db)
     return jsonify([recipe_to_dict(r) for r in rows])
-
 
 @recipes_bp.get("/<int:recipe_id>")
 def get_recipe(recipe_id):
-    row = get_db().execute(
-        "SELECT * FROM recipes WHERE id = ?", (recipe_id,)
-    ).fetchone()
+    db = get_db()
+    row = get_recipe_by_id(db, recipe_id)
     if row is None:
         return jsonify({"error": "recipe not found"}), 404
     return jsonify(recipe_to_dict(row))
@@ -45,20 +41,12 @@ def create_recipe():
     db = get_db()
 
     try:
-        cur = db.execute(
-            "INSERT INTO recipes (title, ingredients, instructions, "
-            "is_public, owner_id) VALUES (?, ?, ?, ?, ?)",
-            (title, ingredients, instructions, is_public, owner_id),
-        )
-        db.commit()
+        new_id = insert_recipe(db, title, ingredients, instructions, is_public, owner_id)
     except sqlite3.IntegrityError:
         db.rollback()
         return jsonify({"error": "a recipe with that title already exists"}), 409
 
-    row = db.execute(
-        "SELECT * FROM recipes WHERE id = ?", (cur.lastrowid,)
-    ).fetchone()
-    return jsonify(recipe_to_dict(row)), 201
+    return jsonify(recipe_to_dict(get_recipe_by_id(db, new_id))), 201
 
 
 @recipes_bp.patch("/<int:recipe_id>")
@@ -74,10 +62,7 @@ def update_recipe(recipe_id):
         }), 400
 
     db = get_db()
-
-    recipe_row = db.execute(
-        "SELECT * FROM recipes WHERE id = ?", (recipe_id,)
-    ).fetchone()
+    recipe_row = get_recipe_by_id(db, recipe_id)
 
     if recipe_row is None:
         return jsonify({"error": "recipe not found"}), 404
@@ -94,32 +79,20 @@ def update_recipe(recipe_id):
             fields_to_update.append(f"{field} = ?")
             values.append(data[field])
 
-    values.append(recipe_id)
-
     try:
-        db.execute(
-            f"UPDATE recipes SET {', '.join(fields_to_update)} WHERE id = ?",
-            tuple(values)
-        )
-        db.commit()
+        update_recipe_fields(db, recipe_id, fields_to_update, values)
     except sqlite3.IntegrityError:
         db.rollback()
         return jsonify({"error": "a recipe with that title already exists"}), 409
 
-    updated_row = db.execute(
-        "SELECT * FROM recipes WHERE id = ?", (recipe_id,)
-    ).fetchone()
-    return jsonify(recipe_to_dict(updated_row))
-
+    return jsonify(recipe_to_dict(get_recipe_by_id(db, recipe_id)))
 
 @recipes_bp.delete("/<int:recipe_id>")
 @require_auth
 def delete_recipe(recipe_id):
     db = get_db()
 
-    recipe_row = db.execute(
-        "SELECT * FROM recipes WHERE id = ?", (recipe_id,)
-    ).fetchone()
+    recipe_row = get_recipe_by_id(db, recipe_id)
 
     if recipe_row is None:
         return jsonify({"error": "recipe not found"}), 404
@@ -129,6 +102,5 @@ def delete_recipe(recipe_id):
             "error": "you do not have permission to delete this recipe"
         }), 403
 
-    db.execute("DELETE FROM recipes WHERE id = ?", (recipe_id,))
-    db.commit()
+    delete_recipe_by_id(db, recipe_id)
     return "", 204

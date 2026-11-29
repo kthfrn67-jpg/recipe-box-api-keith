@@ -15,7 +15,7 @@ import jwt
 from datetime import datetime, timedelta
 load_dotenv(override=True)  # Load environment variables from .env file
 from app.config import DevelopmentConfig, TestingConfig, ProductionConfig
-
+from app.db import get_db
 JWT_SECRET = os.getenv("JWT_SECRET")
 
 if not JWT_SECRET:
@@ -64,7 +64,7 @@ def require_auth(f):
 
 
 
-def create_app(config_name):
+def create_app(config_name="development"):
     app = Flask(__name__)
     app.config.from_object({
         "development": DevelopmentConfig,
@@ -88,15 +88,6 @@ def create_app(config_name):
         return jsonify({"message": "Recipe Box API", "recipes": "/recipes"})
 
     return app
-
-
-def get_db():
-    if "db" not in g:
-        path = current_app.config["DB_PATH"]
-        g.db = sqlite3.connect(path)
-        g.db.row_factory = sqlite3.Row
-        g.db.execute("PRAGMA foreign_keys = ON")
-    return g.db
 
 def recipe_to_dict(row):
     return {
