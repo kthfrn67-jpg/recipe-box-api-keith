@@ -108,5 +108,3 @@ def recipe_to_dict(row):
     }
 
 
-if __name__ == "__main__":
-    app.run(debug=True)
