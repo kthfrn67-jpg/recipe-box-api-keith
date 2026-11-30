@@ -1,0 +1,50 @@
+import os
+
+from app import create_app
+from app.db import init_db
+
+app = create_app("testing")
+
+path = app.config["DB_PATH"]
+if os.path.exists(path):
+    os.remove(path)
+init_db(app)
+
+client = app.test_client()
+
+body = {
+    "username": "tester",
+    "email": "tester@example.com",
+    "password": "password123",
+}
+
+resp = client.post("/users", json=body)
+print("register:", resp.status_code, resp.get_json())
+
+resp = client.post("/login", json={
+    "username": "tester",
+    "password": "password123",
+})
+print("login:", resp.status_code, resp.get_json())
+
+token = resp.get_json()["token"]
+headers = {"Authorization": f"Bearer {token}"}
+
+resp = client.get("/recipes", headers=headers)
+print("list:", resp.status_code, resp.get_json())
+
+resp = client.post("/recipes", headers=headers, json={
+    "title": "Test Stew",
+    "ingredients": "beans",
+    "instructions": "simmer",
+})
+print("create:", resp.status_code, resp.get_json())
+
+recipe_id = resp.get_json()["id"]
+
+resp = client.patch(f"/recipes/{recipe_id}", headers=headers,
+                    json={"title": "Updated Stew"})
+print("patch:", resp.status_code, resp.get_json())
+
+resp = client.get("/recipes", headers=headers)
+print("list after:", resp.status_code, resp.get_json())
