@@ -32,20 +32,14 @@ class DevelopmentConfig(Config):
     DB_PATH = _db_path  
 
 class TestingConfig(Config):
-    _debug = os.getenv("DEBUG", "false")
-
-    DEBUG = str_to_bool(_debug)
-
-    _db_path = os.getenv("DB_PATH")
-    if not _db_path:
-        raise RuntimeError("DB_PATH environment variable is required")
-    DB_PATH = _db_path
-
+    DEBUG = False
+    TESTING = True
+    DB_PATH = "./test_recipes.sqlite"
 
 class ProductionConfig(Config):
     _debug = os.getenv("DEBUG", "false")
     DEBUG = str_to_bool(_debug)
-    
+
     _db_path = os.getenv("DB_PATH")
     if not _db_path:
         raise RuntimeError("DB_PATH environment variable is required")
