@@ -48,3 +48,6 @@ print("patch:", resp.status_code, resp.get_json())
 
 resp = client.get("/recipes", headers=headers)
 print("list after:", resp.status_code, resp.get_json())
+
+print("no token:", client.post("/recipes", json={}).status_code)
+print("bad token:", client.post("/recipes", json={}, headers={"Authorization": "Bearer nope"}).status_code)

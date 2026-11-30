@@ -5,7 +5,6 @@ load_dotenv(override=True)
 
 from app.config import DevelopmentConfig, TestingConfig, ProductionConfig
 
-
 def create_app(config_name="development"):
     app = Flask(__name__)
     app.config.from_object({
