@@ -51,3 +51,7 @@ print("list after:", resp.status_code, resp.get_json())
 
 print("no token:", client.post("/recipes", json={}).status_code)
 print("bad token:", client.post("/recipes", json={}, headers={"Authorization": "Bearer nope"}).status_code)
+
+resp = client.get("/recipes/count", headers=headers)
+print("count:", resp.status_code, resp.get_json())
+print("count no token:", client.get("/recipes/count").status_code)
