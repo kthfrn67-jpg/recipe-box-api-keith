@@ -1,6 +1,7 @@
 import sqlite3
 from flask import Blueprint, g, jsonify, request
-from app import db, get_db, recipe_to_dict, require_auth
+from app import db, get_db, recipe_to_dict
+from app.auth_service import require_auth
 from app.models import delete_recipe_by_id, get_all_recipes, get_recipe_by_id, insert_recipe, update_recipe_fields
 recipes_bp = Blueprint("recipes", __name__)
 
