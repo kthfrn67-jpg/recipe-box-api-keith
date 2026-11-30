@@ -1,18 +1,10 @@
-import sqlite3
-
-from flask import Flask, g, jsonify, request, current_app
-from security import hash_password, verify_password
+from flask import Flask, g, jsonify
 from dotenv import load_dotenv
-import os
-import jwt
-from datetime import datetime, timedelta
-load_dotenv(override=True)  # Load environment variables from .env file
-from app.config import DevelopmentConfig, TestingConfig, ProductionConfig
-from app.db import get_db
-JWT_SECRET = os.getenv("JWT_SECRET")
 
-if not JWT_SECRET:
-    raise RuntimeError("JWT_SECRET environment variable is missing")
+load_dotenv(override=True)
+
+from app.config import DevelopmentConfig, TestingConfig, ProductionConfig
+
 
 def create_app(config_name="development"):
     app = Flask(__name__)
@@ -39,13 +31,5 @@ def create_app(config_name="development"):
 
     return app
 
-def recipe_to_dict(row):
-    return {
-        "id": row["id"],
-        "title": row["title"],
-        "ingredients": row["ingredients"],
-        "instructions": row["instructions"],
-        "is_public": bool(row["is_public"]),
-    }
 
 
