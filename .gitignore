@@ -5,12 +5,20 @@ venv/
 # Python caches
 __pycache__/
 *.pyc
+.pytest_cache/
 
 # Local databases - every clone builds its own
 *.db
+*.sqlite
 
 # Secrets - never commit these
 .env
 
+# Editor and macOS
 .vscode/
+.DS_Store
 
+# Stray files from mistyped commands
+/-H
+/-d
+/.tables
