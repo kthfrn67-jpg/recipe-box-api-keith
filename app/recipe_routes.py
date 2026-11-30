@@ -2,7 +2,7 @@ import sqlite3
 from flask import Blueprint, g, jsonify, request
 from app.db import get_db
 from app.auth_service import require_auth
-from app.recipe_service import recipe_to_dict
+from app.recipe_service import get_recipe_count_for_user, recipe_to_dict
 from app.models import delete_recipe_by_id, get_all_recipes, get_recipe_by_id, insert_recipe, update_recipe_fields
 recipes_bp = Blueprint("recipes", __name__)
 
@@ -106,3 +106,10 @@ def delete_recipe(recipe_id):
 
     delete_recipe_by_id(db, recipe_id)
     return "", 204
+
+@recipes_bp.get("/count")
+@require_auth
+def recipe_count():
+    db = get_db()
+    count = get_recipe_count_for_user(db, g.user_id)
+    return jsonify({"count": count}), 200

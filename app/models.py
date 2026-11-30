@@ -24,3 +24,10 @@ def insert_recipe(db, title, ingredients, instructions, is_public, owner_id):
 def delete_recipe_by_id(db, recipe_id):
     db.execute("DELETE FROM recipes WHERE id = ?", (recipe_id,))
     db.commit()
+
+def count_recipes_by_owner(db, owner_id):
+    row = db.execute(
+        "SELECT COUNT(*) AS n FROM recipes WHERE owner_id = ?",
+        (owner_id,),
+    ).fetchone()
+    return row["n"]
