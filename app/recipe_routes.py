@@ -8,17 +8,15 @@ recipes_bp = Blueprint("recipes", __name__)
 
 @recipes_bp.get("")
 def list_recipes():
-    db = get_db()
-    rows = get_all_recipes(db)
-    return jsonify([recipe_to_dict(r) for r in rows])
+    recipes = get_all_recipes()
+    return jsonify([recipe_to_dict(r) for r in recipes])
 
 @recipes_bp.get("/<int:recipe_id>")
 def get_recipe(recipe_id):
-    db = get_db()
-    row = get_recipe_by_id(db, recipe_id)
-    if row is None:
+    recipe = get_recipe_by_id(recipe_id)
+    if recipe is None:
         return jsonify({"error": "recipe not found"}), 404
-    return jsonify(recipe_to_dict(row))
+    return jsonify(recipe_to_dict(recipe))
 
 
 @recipes_bp.post("")
@@ -48,7 +46,7 @@ def create_recipe():
         db.rollback()
         return jsonify({"error": "a recipe with that title already exists"}), 409
 
-    return jsonify(recipe_to_dict(get_recipe_by_id(db, new_id))), 201
+    return jsonify(recipe_to_dict(get_recipe_by_id(new_id))), 201
 
 
 @recipes_bp.patch("/<int:recipe_id>")
@@ -64,12 +62,12 @@ def update_recipe(recipe_id):
         }), 400
 
     db = get_db()
-    recipe_row = get_recipe_by_id(db, recipe_id)
+    recipe_row = get_recipe_by_id(recipe_id)
 
     if recipe_row is None:
         return jsonify({"error": "recipe not found"}), 404
 
-    if str(recipe_row["owner_id"]) != g.user_id and g.role != "admin":
+    if str(recipe_row.owner_id) != g.user_id and g.role != "admin":
         return jsonify({
             "error": "you do not have permission to update this recipe"
         }), 403
@@ -99,7 +97,7 @@ def delete_recipe(recipe_id):
     if recipe_row is None:
         return jsonify({"error": "recipe not found"}), 404
 
-    if str(recipe_row["owner_id"]) != g.user_id and g.role != "admin":
+    if str(recipe_row.owner_id) != g.user_id and g.role != "admin":
         return jsonify({
             "error": "you do not have permission to delete this recipe"
         }), 403

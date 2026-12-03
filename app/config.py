@@ -16,6 +16,8 @@ class Config:
     if not _db_path:
         raise RuntimeError("DB_PATH environment variable is required")
     DB_PATH = _db_path
+    SQLALCHEMY_DATABASE_URI = f"sqlite:///{os.path.abspath(DB_PATH)}"
+
 
 class DevelopmentConfig(Config):
     _jwt = os.getenv("JWT_SECRET")
@@ -35,6 +37,7 @@ class TestingConfig(Config):
     DEBUG = False
     TESTING = True
     DB_PATH = "./test_recipes.sqlite"
+    SQLALCHEMY_DATABASE_URI = f"sqlite:///{os.path.abspath(DB_PATH)}"
 
 class ProductionConfig(Config):
     _debug = os.getenv("DEBUG", "false")
