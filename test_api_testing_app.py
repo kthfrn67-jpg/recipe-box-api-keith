@@ -81,3 +81,9 @@ print("bad token:", client.post("/recipes", json={}, headers={"Authorization": "
 resp = client.get("/recipes/count", headers=headers)
 print("count:", resp.status_code, resp.get_json())
 print("count no token:", client.get("/recipes/count").status_code)
+
+with app.app_context():
+    from app.models import Recipe, User
+    r = Recipe.query.first()
+    print("owner:", r.owner.username if r else None)
+    print("recipes:", [x.title for x in User.query.first().recipes])
