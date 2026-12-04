@@ -33,7 +33,7 @@ def update_recipe_fields(recipe_id, updates):
     for field, value in updates.items():
         setattr(recipe, field, value)
     db.session.commit()
-    
+
 def insert_recipe(title, ingredients, instructions, is_public, owner_id):
     recipe = Recipe(
         title=title,
@@ -52,9 +52,5 @@ def delete_recipe_by_id(recipe_id):
         db.session.delete(recipe)
         db.session.commit()
 
-def count_recipes_by_owner(db, owner_id):
-    row = db.execute(
-        "SELECT COUNT(*) AS n FROM recipes WHERE owner_id = ?",
-        (owner_id,),
-    ).fetchone()
-    return row["n"]
+def count_recipes_by_owner(owner_id):
+    return Recipe.query.filter_by(owner_id=int(owner_id)).count()

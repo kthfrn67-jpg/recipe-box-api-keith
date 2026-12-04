@@ -1,8 +1,13 @@
 from flask import Blueprint, g, jsonify, request
-from app.db import get_db
 from app.auth_service import require_auth
-from app.recipe_service import get_recipe_count_for_user, recipe_to_dict
-from app.models import delete_recipe_by_id, get_all_recipes, get_recipe_by_id, insert_recipe, update_recipe_fields
+from app.recipe_service import recipe_to_dict
+from app.models import (
+    count_recipes_by_owner,
+    delete_recipe_by_id, 
+    get_all_recipes, 
+    get_recipe_by_id, 
+    insert_recipe, 
+    update_recipe_fields)
 from app.extensions import db as orm
 recipes_bp = Blueprint("recipes", __name__)
 from sqlalchemy.exc import IntegrityError
@@ -107,6 +112,5 @@ def delete_recipe(recipe_id):
 @recipes_bp.get("/count")
 @require_auth
 def recipe_count():
-    db = get_db()
-    count = get_recipe_count_for_user(db, g.user_id)
+    count = count_recipes_by_owner(g.user_id)
     return jsonify({"count": count}), 200
