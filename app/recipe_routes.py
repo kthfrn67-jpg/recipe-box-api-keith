@@ -71,7 +71,7 @@ def update_recipe(recipe_id):
     if recipe is None:
         return jsonify({"error": "recipe not found"}), 404
 
-    if str(recipe.owner_id) != g.user_id and g.role != "admin":
+    if str(recipe.owner.id) != g.user_id and g.role != "admin":
         return jsonify({
             "error": "you do not have permission to update this recipe"
         }), 403
@@ -101,7 +101,7 @@ def delete_recipe(recipe_id):
     if recipe is None:
         return jsonify({"error": "recipe not found"}), 404
 
-    if str(recipe.owner_id) != g.user_id and g.role != "admin":
+    if str(recipe.owner.id) != g.user_id and g.role != "admin":
         return jsonify({
             "error": "you do not have permission to delete this recipe"
         }), 403

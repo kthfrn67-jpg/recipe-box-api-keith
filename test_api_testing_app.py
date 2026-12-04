@@ -65,6 +65,17 @@ resp = client.post("/recipes", headers=headers, json={
 })
 print("create 2:", resp.status_code, resp.get_json())
 
+other = {"username": "other", "email": "other@example.com", "password": "password123"}
+client.post("/users", json=other)
+resp = client.post("/login", json={"username": "other", "password": "password123"})
+other_headers = {"Authorization": f"Bearer {resp.get_json()['token']}"}
+
+resp = client.patch("/recipes/2", headers=other_headers, json={"title": "Hijacked"})
+print("non-owner patch:", resp.status_code, resp.get_json())
+
+resp = client.delete("/recipes/2", headers=other_headers)
+print("non-owner delete:", resp.status_code, resp.get_json())
+
 resp = client.patch(f"/recipes/{recipe_id}", headers=headers,
                     json={"title": "Second Stew"})
 print("duplicate title patch:", resp.status_code, resp.get_json())
