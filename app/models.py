@@ -16,6 +16,7 @@ class Recipe(db.Model):
     ingredients = db.Column(db.String, nullable=False)
     instructions = db.Column(db.String, nullable=False, default="")
     is_public = db.Column(db.Integer, nullable=False, default=1)
+    owner_id = db.Column(db.Integer, nullable=False)
     
 
 def get_all_recipes():
@@ -25,24 +26,31 @@ def get_all_recipes():
 def get_recipe_by_id(recipe_id):
     return Recipe.query.filter_by(id=recipe_id).first()
 
-def update_recipe_fields(db, recipe_id, fields_to_update, values):
-    sql = f"UPDATE recipes SET {', '.join(fields_to_update)} WHERE id = ?"
-    db.execute(sql, (*values, recipe_id))
-    db.commit()
-
-def insert_recipe(db, title, ingredients, instructions, is_public, owner_id):
-    cur = db.execute(
-        "INSERT INTO recipes (title, ingredients, instructions, is_public, owner_id) "
-        "VALUES (?, ?, ?, ?, ?)",
-        (title, ingredients, instructions, is_public, owner_id),
+def update_recipe_fields(recipe_id, updates):
+    recipe = Recipe.query.filter_by(id=recipe_id).first()
+    if recipe is None:
+        return
+    for field, value in updates.items():
+        setattr(recipe, field, value)
+    db.session.commit()
+    
+def insert_recipe(title, ingredients, instructions, is_public, owner_id):
+    recipe = Recipe(
+        title=title,
+        ingredients=ingredients,
+        instructions=instructions,
+        is_public=is_public,
+        owner_id=int(owner_id),
     )
-    db.commit()
-    return cur.lastrowid
+    db.session.add(recipe)
+    db.session.commit()
+    return recipe.id
 
-
-def delete_recipe_by_id(db, recipe_id):
-    db.execute("DELETE FROM recipes WHERE id = ?", (recipe_id,))
-    db.commit()
+def delete_recipe_by_id(recipe_id):
+    recipe = Recipe.query.filter_by(id=recipe_id).first()
+    if recipe is not None:
+        db.session.delete(recipe)
+        db.session.commit()
 
 def count_recipes_by_owner(db, owner_id):
     row = db.execute(
