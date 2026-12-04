@@ -7,6 +7,7 @@ class User(db.Model):
     username = db.Column(db.String, nullable=False, unique=True)
     email = db.Column(db.String, nullable=False, unique=True)
     password_hash = db.Column(db.String, nullable=False)
+    role = db.Column(db.String, nullable=False, default="user")
 
 class Recipe(db.Model):
     __tablename__ = "recipes"

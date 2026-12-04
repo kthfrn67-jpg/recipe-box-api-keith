@@ -30,6 +30,15 @@ print("login:", resp.status_code, resp.get_json())
 token = resp.get_json()["token"]
 headers = {"Authorization": f"Bearer {token}"}
 
+resp = client.post("/users", json=body)
+print("duplicate register:", resp.status_code, resp.get_json())
+
+resp = client.post("/login", json={"username": "tester", "password": "wrong"})
+print("wrong password:", resp.status_code, resp.get_json())
+
+resp = client.post("/login", json={"username": "nobody", "password": "password123"})
+print("unknown user:", resp.status_code, resp.get_json())
+
 resp = client.get("/recipes", headers=headers)
 print("list:", resp.status_code, resp.get_json())
 
@@ -56,15 +65,12 @@ resp = client.post("/recipes", headers=headers, json={
 })
 print("create 2:", resp.status_code, resp.get_json())
 
-
 resp = client.patch(f"/recipes/{recipe_id}", headers=headers,
                     json={"title": "Second Stew"})
 print("duplicate title patch:", resp.status_code, resp.get_json())
 
-
 resp = client.delete(f"/recipes/{recipe_id}", headers=headers)
 print("delete:", resp.status_code)
-
 
 resp = client.get(f"/recipes/{recipe_id}")
 print("get after delete:", resp.status_code, resp.get_json())
