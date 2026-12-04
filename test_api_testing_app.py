@@ -49,6 +49,26 @@ print("patch:", resp.status_code, resp.get_json())
 resp = client.get("/recipes", headers=headers)
 print("list after:", resp.status_code, resp.get_json())
 
+resp = client.post("/recipes", headers=headers, json={
+    "title": "Second Stew",
+    "ingredients": "x",
+    "instructions": "y",
+})
+print("create 2:", resp.status_code, resp.get_json())
+
+
+resp = client.patch(f"/recipes/{recipe_id}", headers=headers,
+                    json={"title": "Second Stew"})
+print("duplicate title patch:", resp.status_code, resp.get_json())
+
+
+resp = client.delete(f"/recipes/{recipe_id}", headers=headers)
+print("delete:", resp.status_code)
+
+
+resp = client.get(f"/recipes/{recipe_id}")
+print("get after delete:", resp.status_code, resp.get_json())
+
 print("no token:", client.post("/recipes", json={}).status_code)
 print("bad token:", client.post("/recipes", json={}, headers={"Authorization": "Bearer nope"}).status_code)
 
