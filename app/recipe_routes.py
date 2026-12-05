@@ -2,6 +2,7 @@ from flask import Blueprint, g, jsonify, request
 from app.auth_service import require_auth
 from app.recipe_service import recipe_to_dict
 from app.models import (
+    User,
     count_recipes_by_owner,
     delete_recipe_by_id, 
     get_all_recipes, 
@@ -43,16 +44,17 @@ def create_recipe():
     instructions = data["instructions"].strip()
     is_public = 1 if data.get("is_public") else 0
     owner_id = g.user_id
-
-
+    owner = User.query.filter_by(id=int(owner_id)).first()  # Ensure owner exists
+    if owner is None:
+        return jsonify({"error": "user no longer exists"}), 401
+    
     try:
-        new_id = insert_recipe(title, ingredients, instructions, is_public, owner_id)
+        new_id = insert_recipe(title, ingredients, instructions, is_public, owner.id)
     except IntegrityError:
         orm.session.rollback()
         return jsonify({"error": "a recipe with that title already exists"}), 409
 
     return jsonify(recipe_to_dict(get_recipe_by_id(new_id))), 201
-
 
 @recipes_bp.patch("/<int:recipe_id>")
 @require_auth

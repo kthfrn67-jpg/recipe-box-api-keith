@@ -89,6 +89,20 @@ print("get after delete:", resp.status_code, resp.get_json())
 print("no token:", client.post("/recipes", json={}).status_code)
 print("bad token:", client.post("/recipes", json={}, headers={"Authorization": "Bearer nope"}).status_code)
 
+from app.extensions import db
+from app.models import User
+
+with app.app_context():
+    User.query.filter_by(username="other").delete()
+    db.session.commit()
+
+resp = client.post("/recipes", headers=other_headers, json={
+    "title": "Ghost Stew",
+    "ingredients": "x",
+    "instructions": "y",
+})
+print("deleted-user create:", resp.status_code, resp.get_json())
+
 resp = client.get("/recipes/count", headers=headers)
 print("count:", resp.status_code, resp.get_json())
 print("count no token:", client.get("/recipes/count").status_code)
@@ -96,5 +110,3 @@ print("count no token:", client.get("/recipes/count").status_code)
 with app.app_context():
     from app.models import Recipe, User
     r = Recipe.query.first()
-    print("owner:", r.owner.username if r else None)
-    print("recipes:", [x.title for x in User.query.first().recipes])
