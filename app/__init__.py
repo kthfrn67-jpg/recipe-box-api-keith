@@ -2,7 +2,7 @@ from flask import Flask, jsonify
 from dotenv import load_dotenv
 load_dotenv(override=True)
 from app.models import User, Recipe
-from app.extensions import db, migrate
+from app.extensions import db, migrate, cache
 from app.config import DevelopmentConfig, TestingConfig, ProductionConfig
 
 def create_app(config_name="development"):
@@ -15,7 +15,8 @@ def create_app(config_name="development"):
 
     db.init_app(app)
     migrate.init_app(app, db)
-
+    cache.init_app(app)
+    
     from app.recipe_routes import recipes_bp
     from app.auth_routes import auth_bp
     app.register_blueprint(auth_bp, url_prefix="")

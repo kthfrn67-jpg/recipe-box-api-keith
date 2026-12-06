@@ -34,11 +34,17 @@ class DevelopmentConfig(Config):
     DB_PATH = _db_path
     SQLALCHEMY_DATABASE_URI = f"sqlite:///{os.path.abspath(DB_PATH)}"
 
+    CACHE_TYPE = "SimpleCache"
+    CACHE_DEFAULT_TIMEOUT = 30
+
 class TestingConfig(Config):
     DEBUG = False
     TESTING = True
     DB_PATH = "./test_recipes.sqlite"
     SQLALCHEMY_DATABASE_URI = f"sqlite:///{os.path.abspath(DB_PATH)}"
+
+    CACHE_TYPE = "NullCache"
+    CACHE_DEFAULT_TIMEOUT = 30
 
 class ProductionConfig(Config):
     _debug = os.getenv("DEBUG", "false")
@@ -47,4 +53,7 @@ class ProductionConfig(Config):
     _db_path = os.getenv("DB_PATH")
     if not _db_path:
         raise RuntimeError("DB_PATH environment variable is required")
-    DB_PATH = _db_path    
+    DB_PATH = _db_path 
+
+    CACHE_TYPE = "SimpleCache"
+    CACHE_DEFAULT_TIMEOUT = 30   

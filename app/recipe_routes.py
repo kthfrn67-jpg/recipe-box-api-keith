@@ -1,3 +1,4 @@
+
 from flask import Blueprint, g, jsonify, request
 from app.auth_service import require_auth
 from app.recipe_service import recipe_to_dict
@@ -9,7 +10,7 @@ from app.models import (
     get_recipe_by_id, 
     insert_recipe, 
     update_recipe_fields)
-from app.extensions import db as orm
+from app.extensions import db as orm, cache
 recipes_bp = Blueprint("recipes", __name__)
 def validate_prep_time(value):
     if value is None:
@@ -18,6 +19,7 @@ def validate_prep_time(value):
 from sqlalchemy.exc import IntegrityError
 
 @recipes_bp.get("")
+@cache.cached(timeout=30, key_prefix="all_recipes")
 def list_recipes():
     recipes = get_all_recipes()
     return jsonify([recipe_to_dict(r) for r in recipes])
@@ -63,7 +65,8 @@ def create_recipe():
     except IntegrityError:
         orm.session.rollback()
         return jsonify({"error": "a recipe with that title already exists"}), 409
-
+    
+    cache.delete("all_recipes")  # Clear the cache for the recipe list
     return jsonify(recipe_to_dict(get_recipe_by_id(new_id))), 201
 
 @recipes_bp.patch("/<int:recipe_id>")
@@ -106,7 +109,7 @@ def update_recipe(recipe_id):
     except IntegrityError:
         orm.session.rollback()
         return jsonify({"error": "a recipe with that title already exists"}), 409
-
+    cache.delete("all_recipes")  # Clear the cache for the recipe list
     return jsonify(recipe_to_dict(get_recipe_by_id(recipe_id)))
 
 
@@ -124,6 +127,7 @@ def delete_recipe(recipe_id):
         }), 403
 
     delete_recipe_by_id(recipe_id)
+    cache.delete("all_recipes")  # Clear the cache for the recipe list
     return "", 204
 
 @recipes_bp.get("/count")

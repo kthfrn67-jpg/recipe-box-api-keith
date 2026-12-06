@@ -5,9 +5,10 @@ import sqlite3
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
 from flask_migrate import Migrate
-
+from flask_caching import Cache
 db = SQLAlchemy()
 migrate = Migrate()
+cache = Cache()
 
 @event.listens_for(Engine, "connect")
 def enable_sqlite_foreign_keys(dbapi_connection, connection_record):
