@@ -43,13 +43,14 @@ def update_recipe_fields(recipe_id, updates):
         setattr(recipe, field, value)
     db.session.commit()
 
-def insert_recipe(title, ingredients, instructions, is_public, owner_id):
+def insert_recipe(title, ingredients, instructions, is_public, owner_id, prep_time_minutes=None):
     recipe = Recipe(
         title=title,
         ingredients=ingredients,
         instructions=instructions,
         is_public=is_public,
         owner_id=int(owner_id),
+        prep_time_minutes=prep_time_minutes,
     )
     db.session.add(recipe)
     db.session.commit()

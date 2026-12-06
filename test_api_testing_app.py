@@ -112,3 +112,18 @@ print("count no token:", client.get("/recipes/count").status_code)
 with app.app_context():
     from app.models import Recipe, User
     r = Recipe.query.first()
+
+h = {"Authorization": f"Bearer {token}"}
+
+r = client.post("/recipes", json={"title": "Timed", "ingredients": "a", "instructions": "b", "prep_time_minutes": 20}, headers=h)
+print("create with prep:", r.status_code, r.get_json().get("prep_time_minutes"))
+rid = r.get_json()["id"]
+
+r = client.patch(f"/recipes/{rid}", json={"prep_time_minutes": 35}, headers=h)
+print("patch prep:", r.status_code, r.get_json().get("prep_time_minutes"))
+
+r = client.patch(f"/recipes/{rid}", json={"prep_time_minutes": -5}, headers=h)
+print("negative prep:", r.status_code)
+
+r = client.patch(f"/recipes/{rid}", json={"prep_time_minutes": "ten"}, headers=h)
+print("string prep:", r.status_code)

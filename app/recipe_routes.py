@@ -11,6 +11,10 @@ from app.models import (
     update_recipe_fields)
 from app.extensions import db as orm
 recipes_bp = Blueprint("recipes", __name__)
+def validate_prep_time(value):
+    if value is None:
+        return True
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
 from sqlalchemy.exc import IntegrityError
 
 @recipes_bp.get("")
@@ -39,6 +43,12 @@ def create_recipe():
             "error": "title, ingredients, and instructions are required"
         }), 400
 
+    prep_time = data.get("prep_time_minutes")
+    if not validate_prep_time(prep_time):
+        return jsonify({
+            "error": "prep_time_minutes must be a non-negative integer"
+        }), 400
+
     title = data["title"].strip()
     ingredients = data["ingredients"].strip()
     instructions = data["instructions"].strip()
@@ -49,7 +59,7 @@ def create_recipe():
         return jsonify({"error": "user no longer exists"}), 401
     
     try:
-        new_id = insert_recipe(title, ingredients, instructions, is_public, owner.id)
+        new_id = insert_recipe(title, ingredients, instructions, is_public, owner.id, prep_time)
     except IntegrityError:
         orm.session.rollback()
         return jsonify({"error": "a recipe with that title already exists"}), 409
@@ -62,10 +72,10 @@ def update_recipe(recipe_id):
     data = request.get_json(silent=True)
 
     if not isinstance(data, dict) or not any(
-        field in data for field in ("title", "ingredients", "instructions", "is_public")
+        field in data for field in ("title", "ingredients", "instructions", "is_public", "prep_time_minutes")
     ):
         return jsonify({
-            "error": "at least one of title, ingredients, instructions, or is_public is required"
+            "error": "at least one of title, ingredients, instructions, is_public, or prep_time_minutes is required"
         }), 400
 
     recipe = get_recipe_by_id(recipe_id)
@@ -80,11 +90,16 @@ def update_recipe(recipe_id):
 
     updates = {
         field: data[field]
-        for field in ("title", "ingredients", "instructions", "is_public")
+        for field in ("title", "ingredients", "instructions", "is_public", "prep_time_minutes")
         if field in data
     }
     if "is_public" in updates:
         updates["is_public"] = 1 if updates["is_public"] else 0
+
+    if "prep_time_minutes" in updates and not validate_prep_time(updates["prep_time_minutes"]):
+        return jsonify({
+            "error": "prep_time_minutes must be a non-negative integer"
+        }), 400
 
     try:
         update_recipe_fields(recipe_id, updates)
