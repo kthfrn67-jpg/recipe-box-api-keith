@@ -1,4 +1,4 @@
-from flask import Flask, g, jsonify
+from flask import Flask, jsonify
 from dotenv import load_dotenv
 from app.models import User, Recipe
 load_dotenv(override=True)
@@ -20,12 +20,6 @@ def create_app(config_name="development"):
     from app.auth_routes import auth_bp
     app.register_blueprint(auth_bp, url_prefix="")
     app.register_blueprint(recipes_bp, url_prefix="/recipes")
-
-    @app.teardown_appcontext
-    def close_db(exception):
-        db = g.pop("db", None)
-        if db is not None:
-            db.close()
 
     @app.get("/")
     def hello():

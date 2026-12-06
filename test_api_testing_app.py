@@ -1,14 +1,16 @@
 import os
 
 from app import create_app
-from app.db import init_db
+from app.extensions import db
 
 app = create_app("testing")
 
 path = app.config["DB_PATH"]
 if os.path.exists(path):
     os.remove(path)
-init_db(app)
+
+with app.app_context():
+    db.create_all()
 
 client = app.test_client()
 
