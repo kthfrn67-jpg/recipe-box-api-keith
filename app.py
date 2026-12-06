@@ -1,1 +1,0 @@
-# temporary stub; app code moved into app/__init__.py

@@ -91,7 +91,6 @@ print("get after delete:", resp.status_code, resp.get_json())
 print("no token:", client.post("/recipes", json={}).status_code)
 print("bad token:", client.post("/recipes", json={}, headers={"Authorization": "Bearer nope"}).status_code)
 
-from app.extensions import db
 from app.models import User
 
 with app.app_context():

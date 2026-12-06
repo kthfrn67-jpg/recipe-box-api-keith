@@ -1,7 +1,7 @@
 from flask import Flask, jsonify
 from dotenv import load_dotenv
-from app.models import User, Recipe
 load_dotenv(override=True)
+from app.models import User, Recipe
 from app.extensions import db, migrate
 from app.config import DevelopmentConfig, TestingConfig, ProductionConfig
 
