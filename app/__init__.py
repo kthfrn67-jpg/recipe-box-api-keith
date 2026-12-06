@@ -1,8 +1,8 @@
 from flask import Flask, g, jsonify
 from dotenv import load_dotenv
-from .extensions import db as orm
+from app.models import User, Recipe
 load_dotenv(override=True)
-
+from app.extensions import db, migrate
 from app.config import DevelopmentConfig, TestingConfig, ProductionConfig
 
 def create_app(config_name="development"):
@@ -13,7 +13,8 @@ def create_app(config_name="development"):
         "production": ProductionConfig
     }.get(config_name, DevelopmentConfig))
 
-    orm.init_app(app)
+    db.init_app(app)
+    migrate.init_app(app, db)
 
     from app.recipe_routes import recipes_bp
     from app.auth_routes import auth_bp
