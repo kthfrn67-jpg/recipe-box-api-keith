@@ -46,6 +46,8 @@ class TestingConfig(Config):
     CACHE_TYPE = "NullCache"
     CACHE_DEFAULT_TIMEOUT = 30
 
+    RATELIMIT_ENABLED = False  # Disable rate limiting for testing
+
 class ProductionConfig(Config):
     _debug = os.getenv("DEBUG", "false")
     DEBUG = str_to_bool(_debug)

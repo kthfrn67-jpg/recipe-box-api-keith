@@ -6,9 +6,12 @@ from sqlalchemy import event
 from sqlalchemy.engine import Engine
 from flask_migrate import Migrate
 from flask_caching import Cache
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
 db = SQLAlchemy()
 migrate = Migrate()
 cache = Cache()
+limiter = Limiter(key_func=get_remote_address)
 
 @event.listens_for(Engine, "connect")
 def enable_sqlite_foreign_keys(dbapi_connection, connection_record):

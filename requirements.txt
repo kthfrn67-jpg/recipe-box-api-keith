@@ -4,3 +4,4 @@ Flask-Migrate
 Flask-Caching==2.5.1
 python-dotenv==1.2.4
 PyJWT==2.15.1
+Flask-limiter==2.8.0

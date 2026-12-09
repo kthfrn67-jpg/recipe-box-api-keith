@@ -9,7 +9,8 @@ class User(db.Model):
     password_hash = db.Column(db.String, nullable=False)
     role = db.Column(db.String, nullable=False, default="user")
     recipes = db.relationship("Recipe", back_populates="owner")
-
+    bio = db.Column(db.String, nullable=True)
+    
 class Recipe(db.Model):
     __tablename__ = "recipes"
 
@@ -21,11 +22,9 @@ class Recipe(db.Model):
     prep_time_minutes = db.Column(db.Integer, nullable=True)
     owner_id = db.Column(
     db.Integer,
-    db.ForeignKey("users.id"),
-    nullable=False,
-)
+    db.ForeignKey("users.id"),nullable=False,)
     owner = db.relationship("User", back_populates="recipes")
-    
+
     
 
 def get_all_recipes():
