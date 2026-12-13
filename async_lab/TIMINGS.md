@@ -4,7 +4,8 @@
 3 calls to /nutrition/eggs: ~3.09 seconds
 5 calls to /nutrition/eggs: ~5.22 seconds
 
-
+3 gathered calls with wait_for timeout=2: ~1.02 seconds (all 200)
+3 gathered calls with wait_for timeout=0.5: ~0.50 seconds (all "timed out")
 
 ## gather vs Promise.all
 
