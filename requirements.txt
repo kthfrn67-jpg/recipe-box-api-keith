@@ -6,3 +6,4 @@ python-dotenv==1.2.4
 PyJWT==2.15.1
 Flask-limiter==2.8.0
 httpx==0.23.0
+flask[async]==3.0.3

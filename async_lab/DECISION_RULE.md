@@ -23,3 +23,5 @@
 ## Takeaway
 
 Overlapping helps when the program is waiting. It doesn't help when the program is computing. Async only pays off when the waits actually run together.
+
+# Slow service hase been retired

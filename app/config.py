@@ -18,7 +18,7 @@ class Config:
     DB_PATH = _db_path
     SQLALCHEMY_DATABASE_URI = f"sqlite:///{os.path.abspath(DB_PATH)}"
 
-    SLOW_SERVICE_BASE_URL = os.getenv("SLOW_SERVICE_BASE_URL", "http://127.0.0.1:5001")
+    
 
     CACHE_TYPE = "SimpleCache"
     CACHE_DEFAULT_TIMEOUT = 30
